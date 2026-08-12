@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Parábola das Dez Virgens</title>
+<style>
+  :root{
+    --bg-deep:#050914;
+    --bg-mid:#0b1330;
+    --bg-glow:#1a2358;
+    --gold:#f3c969;
+    --gold-soft:#ffe3a3;
+    --gold-dim:#7a5f2c;
+    --ink:#eef0f8;
+    --ink-dim:#a9b0cc;
+    --wise:#6bd9c9;
+    --foolish:#e2665a;
+    --panel:rgba(255,255,255,0.04);
+    --panel-border:rgba(255,255,255,0.09);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg-deep);
+    color:var(--ink);
+    font-family:'Georgia','Iowan Old Style', serif;
+    overflow-x:hidden;
+    line-height:1.6;
+  }
+
+  ::selection{background:var(--gold-dim); color:var(--ink);}
+
+  /* ---------- Stars background ---------- */
+  #stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--bg-glow) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    width:2px; height:2px;
+    background:#fff;
+    border-radius:50%;
+    opacity:.6;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.6);}
+  }
+
+  section{
+    position:relative;
+    z-index:1;
+    max-width:900px;
+    margin:0 auto;
+    padding:120px 28px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 28px;
+  }
+  .hero .kicker{
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--gold);
+    font-family:Georgia, serif;
+    margin-bottom:22px;
+    opacity:.85;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.6rem);
+    font-weight:400;
+    color:var(--gold-soft);
+    text-shadow:0 0 40px rgba(243,201,105,.35);
+    max-width:14ch;
+    margin-bottom:18px;
+  }
+  .hero p.sub{
+    color:var(--ink-dim);
+    font-size:1.05rem;
+    max-width:38ch;
+    font-style:italic;
+  }
+  .lamp-row{
+    display:flex;
+    gap:14px;
+    margin:52px 0 40px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .scroll-cue{
+    margin-top:20px;
+    color:var(--ink-dim);
+    font-size:.85rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    animation:bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0); opacity:.6;}
+    50%{transform:translateY(8px); opacity:1;}
+  }
+
+  /* ---------- Lamp element (reused) ---------- */
+  .lamp{
+    position:relative;
+    width:34px;
+    height:52px;
+    cursor:default;
+  }
+  .lamp .flame{
+    position:absolute;
+    left:50%;
+    top:-16px;
+    width:12px;
+    height:20px;
+    transform:translateX(-50%);
+    background:radial-gradient(ellipse at 50% 70%, #fff7d6 0%, var(--gold) 40%, transparent 75%);
+    border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+    filter:blur(.2px);
+    animation:flicker 1.6s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  .lamp.out .flame{ display:none; }
+  .lamp .body{
+    position:absolute;
+    bottom:0; left:50%;
+    transform:translateX(-50%);
+    width:26px; height:30px;
+    background:linear-gradient(180deg, #3a3550, #211c34);
+    border-radius:6px 6px 10px 10px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .lamp .base{
+    position:absolute;
+    bottom:-4px; left:50%;
+    transform:translateX(-50%);
+    width:34px; height:6px;
+    background:#171226;
+    border-radius:3px;
+  }
+  @keyframes flicker{
+    0%,100%{ transform:translateX(-50%) scale(1) rotate(-2deg); opacity:1;}
+    30%{ transform:translateX(-50%) scale(.9,1.05) rotate(2deg); opacity:.85;}
+    60%{ transform:translateX(-50%) scale(1.08,.95) rotate(-3deg); opacity:1;}
+  }
+
+  /* ---------- Story panels ---------- */
+  .story-block{
+    opacity:0;
+    transform:translateY(36px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .story-block.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .eyebrow{
+    color:var(--gold);
+    text-transform:uppercase;
+    letter-spacing:.25em;
+    font-size:.7rem;
+    margin-bottom:14px;
+    font-family:Georgia, serif;
+  }
+  h2{
+    font-weight:400;
+    font-size:clamp(1.6rem,3.4vw,2.3rem);
+    color:var(--ink);
+    margin-bottom:22px;
+  }
+  .story-block p{
+    color:var(--ink-dim);
+    font-size:1.08rem;
+    max-width:62ch;
+    margin-bottom:16px;
+  }
+  .verse{
+    display:inline-block;
+    margin-top:8px;
+    font-style:italic;
+    color:var(--gold-soft);
+    font-size:.95rem;
+    border-left:2px solid var(--gold-dim);
+    padding-left:14px;
+  }
+
+  /* ---------- Ten lamps interactive scene ---------- */
+  .scene-panel{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:18px;
+    padding:44px 32px;
+    margin-top:32px;
+    backdrop-filter:blur(6px);
+  }
+  .lamps-grid{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:22px 10px;
+    justify-items:center;
+    margin:30px 0 10px;
+  }
+  .lamp-unit{
+    text-align:center;
+  }
+  .lamp-unit .label{
+    margin-top:10px;
+    font-size:.78rem;
+    color:var(--ink-dim);
+    letter-spacing:.05em;
+  }
+  .group-title{
+    text-align:center;
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    margin-bottom:6px;
+  }
+  .wise-title{ color:var(--wise); }
+  .foolish-title{ color:var(--foolish); }
+  .hint{
+    text-align:center;
+    color:var(--ink-dim);
+    font-size:.85rem;
+    margin-top:26px;
+    font-style:italic;
+  }
+
+  /* ---------- Midnight cry / climax ---------- */
+  .midnight{
+    text-align:center;
+  }
+  .midnight .cry{
+    font-size:clamp(1.4rem,4vw,2.2rem);
+    color:var(--gold-soft);
+    font-style:italic;
+    margin:26px 0;
+    text-shadow:0 0 30px rgba(243,201,105,.3);
+  }
+  .door-scene{
+    display:flex;
+    justify-content:center;
+    gap:60px;
+    margin-top:40px;
+    flex-wrap:wrap;
+  }
+  .door-card{
+    width:220px;
+    padding:26px 20px;
+    border-radius:14px;
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+  }
+  .door-card h3{
+    font-weight:400;
+    font-size:1.1rem;
+    margin-bottom:10px;
+  }
+  .door-card.open{ border-color:rgba(107,217,201,.4); }
+  .door-card.shut{ border-color:rgba(226,102,90,.4); }
+  .door-card p{ color:var(--ink-dim); font-size:.92rem; }
+  .door-icon{
+    font-size:1.8rem;
+    margin-bottom:12px;
+    display:block;
+  }
+
+  /* ---------- Moral / closing ---------- */
+  .moral{
+    text-align:center;
+  }
+  .moral .big-line{
+    font-size:clamp(1.5rem,3.6vw,2.1rem);
+    color:var(--gold-soft);
+    max-width:20ch;
+    margin:0 auto 26px;
+    font-style:italic;
+  }
+  .keep-lamp{
+    display:flex;
+    justify-content:center;
+    margin:40px 0 10px;
+  }
+
+  footer{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    padding:60px 24px 90px;
+    color:var(--ink-dim);
+    font-size:.85rem;
+  }
+  footer .ref{
+    color:var(--gold);
+    letter-spacing:.1em;
+    margin-bottom:8px;
+  }
+
+  @media (max-width:560px){
+    .lamps-grid{ grid-template-columns:repeat(5,1fr); gap:14px 4px;}
+    .lamp{ width:24px; height:38px; }
+    .door-scene{ gap:24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="kicker">Mateus 25 : 1&ndash;13</div>
+  <h1>A Parábola das Dez Virgens</h1>
+  <p class="sub">Uma história sobre óleo, espera e o instante em que a porta se fecha.</p>
+  <div class="lamp-row" id="hero-lamps"></div>
+  <div class="scroll-cue">role para começar ↓</div>
+</section>
+
+<!-- 1. O CONVITE -->
+<section>
+  <div class="story-block">
+    <div class="eyebrow">Cena I</div>
+    <h2>Dez lâmpadas na noite</h2>
+    <p>Havia dez jovens convidadas para as bodas. Cada uma segurava sua lamparina, prontas para acompanhar o cortejo do noivo até a festa &mdash; um costume comum daquele tempo: sair ao encontro dele, à luz, e entrar juntas na celebração.</p>
+    <p>Cinco delas eram chamadas <strong style="color:var(--wise)">prudentes</strong>. Cinco eram chamadas <strong style="color:var(--foolish)">imprudentes</strong>. Por fora, todas pareciam iguais. A diferença estava escondida &mdash; em pequenos vasos de óleo que cada uma decidiu, ou não, carregar consigo.</p>
+    <span class="verse">"Então o reino dos céus será semelhante a dez virgens que, tomando as suas lâmpadas, saíram ao encontro do noivo."</span>
+  </div>
+</section>
+
+<!-- 2. INTERATIVO: acender lampadas -->
+<section>
+  <div class="story-block">
+    <div class="eyebrow">Cena II</div>
+    <h2>A diferença estava no vaso de óleo</h2>
+    <p>Toque nas lâmpadas abaixo. As prudentes trouxeram óleo extra, reserva para a demora. As imprudentes confiaram apenas na chama que já tinham acesa.</p>
+
+    <div class="scene-panel">
+      <div class="group-title wise-title">As prudentes &mdash; levaram óleo extra</div>
+      <div class="lamps-grid" id="wise-grid"></div>
+
+      <div class="group-title foolish-title" style="margin-top:34px;">As imprudentes &mdash; sem reserva</div>
+      <div class="lamps-grid" id="foolish-grid"></div>
+
+      <p class="hint">toque em cada lâmpada e observe o que acontece quando o tempo passa</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. A DEMORA -->
+<section>
+  <div class="story-block">
+    <div class="eyebrow">Cena III</div>
+    <h2>O noivo demorou</h2>
+    <p>As horas passaram. A festa não começava. Uma a uma, as dez jovens foram vencidas pelo sono &mdash; prudentes e imprudentes, todas cochilaram esperando. A demora não escolheu lado nenhum. Ela testou a todas igualmente.</p>
+    <p>Mas o que dorme com óleo de reserva acorda diferente do que dorme sem ele.</p>
+    <span class="verse">"E, tardando o noivo, todas cochilaram e dormiram."</span>
+  </div>
+</section>
+
+<!-- 4. MEIA-NOITE -->
+<section>
+  <div class="story-block midnight">
+    <div class="eyebrow">Cena IV</div>
+    <h2>Meia-noite: o grito</h2>
+    <p class="cry">"Eis que vem o noivo! Saí ao seu encontro!"</p>
+    <p>O anúncio rasgou o silêncio da noite. Todas se levantaram de um salto e prepararam suas lâmpadas &mdash; e foi exatamente nesse instante que a diferença, antes invisível, se tornou impossível de esconder.</p>
+    <p style="max-width:60ch; margin:0 auto;">As lâmpadas das imprudentes bruxuleavam, morrendo. "Dai-nos do vosso óleo, porque as nossas lâmpadas se apagam", pediram. Mas as prudentes responderam: "Não há suficiente para nós e para vós; ide antes aos que vendem, e comprai-o."</p>
+  </div>
+</section>
+
+<!-- 5. A PORTA -->
+<section>
+  <div class="story-block">
+    <div class="eyebrow">Cena V</div>
+    <h2>A porta se fechou</h2>
+    <p>Enquanto as imprudentes corriam atrás de óleo na escuridão, o noivo chegou. As que estavam prontas entraram com ele para a festa de bodas &mdash; e a porta se fechou.</p>
+
+    <div class="door-scene">
+      <div class="door-card open">
+        <span class="door-icon">🕯️</span>
+        <h3 style="color:var(--wise)">As prudentes</h3>
+        <p>Entraram com suas lâmpadas acesas. A festa as recebeu.</p>
+      </div>
+      <div class="door-card shut">
+        <span class="door-icon">🚪</span>
+        <h3 style="color:var(--foolish)">As imprudentes</h3>
+        <p>Chegaram depois, batendo à porta. A resposta veio de dentro: "Não vos conheço."</p>
+      </div>
+    </div>
+    <p style="text-align:center; margin-top:34px;" class="verse">"Vigiai, pois, porque não sabeis o dia nem a hora em que o Filho do Homem há de vir."</p>
+  </div>
+</section>
+
+<!-- 6. MORAL -->
+<section>
+  <div class="story-block moral">
+    <div class="eyebrow">Reflexão</div>
+    <div class="big-line">Não dá para emprestar preparo de última hora.</div>
+    <p style="max-width:56ch; margin:0 auto;">A parábola não fala de sorte, nem de ser bom ou mau por acaso. Fala de decisões silenciosas, tomadas bem antes da meia-noite &mdash; o óleo comprado com antecedência, a lâmpada cuidada dia após dia, quando ninguém está observando e o noivo parece distante.</p>
+    <p style="max-width:56ch; margin:14px auto 0;">A vigilância de que fala a história não é ansiedade por uma data. É constância: manter a própria luz acesa, com reserva, para qualquer hora em que o chamado chegar.</p>
+    <div class="keep-lamp">
+      <div class="lamp" id="final-lamp"><div class="flame"></div><div class="body"></div><div class="base"></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ref">MATEUS 25:1&ndash;13</div>
+  <div>uma releitura visual da parábola das dez virgens</div>
+</footer>
+
+<script>
+  // Starfield
+  const starsContainer = document.getElementById('stars');
+  const STAR_COUNT = 120;
+  for(let i=0;i<STAR_COUNT;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    s.style.animationDuration = (3 + Math.random()*3) + 's';
+    starsContainer.appendChild(s);
+  }
+
+  function makeLamp(lit){
+    const lamp = document.createElement('div');
+    lamp.className = 'lamp' + (lit ? '' : ' out');
+    lamp.innerHTML = '<div class="flame"></div><div class="body"></div><div class="base"></div>';
+    return lamp;
+  }
+
+  // Hero lamps: 5 lit, decorative
+  const heroLamps = document.getElementById('hero-lamps');
+  for(let i=0;i<7;i++){
+    heroLamps.appendChild(makeLamp(true));
+  }
+
+  // Wise grid: 5 lamps, each with an "extra oil" vessel; clicking keeps them lit
+  const wiseGrid = document.getElementById('wise-grid');
+  const foolishGrid = document.getElementById('foolish-grid');
+
+  for(let i=0;i<5;i++){
+    const unit = document.createElement('div');
+    unit.className = 'lamp-unit';
+    const lamp = makeLamp(true);
+    unit.appendChild(lamp);
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = 'com óleo extra';
+    unit.appendChild(label);
+
+    lamp.addEventListener('click', () => {
+      // wise lamps stay lit, just pulse to show resilience
+      lamp.style.transition = 'transform .3s ease';
+      lamp.style.transform = 'scale(1.08)';
+      label.textContent = 'ainda acesa ✦';
+      label.style.color = 'var(--wise)';
+      setTimeout(()=> lamp.style.transform = 'scale(1)', 300);
+    });
+
+    wiseGrid.appendChild(unit);
+  }
+
+  for(let i=0;i<5;i++){
+    const unit = document.createElement('div');
+    unit.className = 'lamp-unit';
+    const lamp = makeLamp(true);
+    unit.appendChild(lamp);
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = 'sem reserva';
+    unit.appendChild(label);
+
+    let extinguished = false;
+    lamp.addEventListener('click', () => {
+      if(extinguished) return;
+      extinguished = true;
+      lamp.classList.add('out');
+      label.textContent = 'apagou-se…';
+      label.style.color = 'var(--foolish)';
+    });
+
+    foolishGrid.appendChild(unit);
+  }
+
+  // Scroll reveal
+  const blocks = document.querySelectorAll('.story-block');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+  blocks.forEach(b => observer.observe(b));
+</script>
+
+</body>
+</html>
